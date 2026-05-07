@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSTW1-5</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    .animate-fade-in-up { animation: fadeInUp 0.4s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-blue-200">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+        <i data-lucide="book-open" class="text-blue-600 w-7 h-7"></i>
+        <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+          SSTW1-5
+        </h1>
+      </div>
+      <button id="header-home-btn" onclick="goHome()" class="hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-full transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    
+    <!-- Home Screen -->
+    <div id="screen-home" class="space-y-8 animate-fade-in hidden">
+      <div class="text-center space-y-3">
+        <h2 class="text-3xl font-extrabold tracking-tight">文法トレーニングへようこそ！</h2>
+        <p class="text-slate-500">学習したいカテゴリーを選んでください。</p>
+      </div>
+      <div id="category-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Categories injected here -->
+      </div>
+    </div>
+
+    <!-- Play Screen -->
+    <div id="screen-play" class="max-w-2xl mx-auto animate-fade-in hidden">
+      <!-- Progress Bar -->
+      <div class="mb-6">
+        <div class="flex justify-between items-end mb-2">
+          <span id="progress-category" class="text-sm font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-full"></span>
+          <span id="progress-count" class="text-sm font-medium text-slate-500"></span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-2">
+          <div id="progress-bar-fill" class="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-6 md:p-8 space-y-6">
+          
+          <div class="space-y-1">
+            <p id="q-section-title" class="text-sm font-bold text-blue-500 tracking-wide"></p>
+            <div class="flex items-start gap-3 pt-2">
+              <span id="q-number" class="text-lg font-bold text-slate-400 mt-1 flex-shrink-0"></span>
+              <p id="q-ja" class="text-xl font-bold leading-relaxed text-slate-800 whitespace-pre-wrap"></p>
+            </div>
+          </div>
+
+          <div id="q-en" class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-slate-700 font-medium whitespace-pre-wrap"></div>
+
+          <div class="space-y-4 pt-4">
+            <!-- Input Phase -->
+            <div id="input-phase">
+              
+              <!-- 選択式（A/B選択）問題用コンテナ -->
+              <div id="choice-container" class="hidden flex flex-col gap-3"></div>
+              
+              <!-- テキスト入力＆並べ替え用コンテナ -->
+              <div id="text-input-container">
+                <!-- 並べ替え指示メッセージ -->
+                <div id="sort-instruction" class="hidden mb-3 text-sm font-bold text-blue-600 bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-center gap-2">
+                  <i data-lucide="info" class="w-5 h-5 shrink-0"></i> 
+                  <span>単語をタップして並べ替えてください。<br class="sm:hidden">（直接入力での修正も可能です）</span>
+                </div>
+                <!-- 並べ替え単語ボタン群 -->
+                <div id="word-buttons-container" class="hidden flex-wrap gap-2 mb-4"></div>
+
+                <div class="relative w-full">
+                  <textarea id="answer-input" placeholder="解答を入力してください..." class="w-full min-h-[100px] p-4 pb-14 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-y text-lg"></textarea>
+                  <button id="btn-mic" class="absolute right-3 bottom-3 p-2 text-slate-400 hover:text-blue-600 bg-white rounded-full shadow-sm border border-slate-200 transition-all active:scale-95 z-10" title="音声入力で解答する">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                <button id="btn-check-answer" disabled class="w-full mt-4 py-4 rounded-xl font-bold text-lg bg-blue-600 text-white hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors shadow-sm flex justify-center items-center gap-2">
+                  答えを確認する
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Modal (Popup for Answer & Explanation) -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in-up">
+        <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+          
+          <!-- 自動採点結果 -->
+          <div id="modal-auto-grade-result" class="text-center hidden"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <p class="text-xs font-bold text-slate-400 mb-1">あなたの回答</p>
+              <p id="modal-user-answer" class="text-lg font-medium text-slate-700 break-words"></p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+              <p class="text-xs font-bold text-emerald-600 mb-1 flex items-center gap-1">
+                <i data-lucide="check-circle" class="w-4 h-4"></i> 模範解答
+              </p>
+              <p id="modal-correct-answer" class="text-lg font-bold text-emerald-800 break-words"></p>
+            </div>
+          </div>
+
+          <!-- 解説 -->
+          <div id="modal-hint-container" class="hidden text-sm text-slate-600 flex items-start gap-2 bg-yellow-50 p-4 rounded-xl border border-yellow-200">
+            <span class="font-bold text-yellow-700 whitespace-nowrap mt-0.5"><i data-lucide="lightbulb" class="inline w-4 h-4"></i> 解説:</span>
+            <div id="modal-q-hint" class="text-yellow-800 whitespace-pre-wrap leading-relaxed"></div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div id="modal-action-container" class="pt-2">
+            <!-- 自己採点ボタン -->
+            <div id="modal-self-grade" class="hidden space-y-3">
+              <p id="self-grade-message" class="font-bold text-blue-800 text-center text-sm">自己採点してください</p>
+              <div class="flex gap-3">
+                <button onclick="handleSelfGrade(true)" class="flex-1 py-3 px-4 bg-emerald-50 text-emerald-700 border-2 border-emerald-500 rounded-xl font-bold hover:bg-emerald-500 hover:text-white transition-all flex justify-center items-center gap-1 shadow-sm"><i data-lucide="check" class="w-5 h-5"></i> 正解できた！</button>
+                <button onclick="handleSelfGrade(false)" class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 border-2 border-rose-500 rounded-xl font-bold hover:bg-rose-500 hover:text-white transition-all flex justify-center items-center gap-1 shadow-sm"><i data-lucide="x" class="w-5 h-5"></i> 間違えた…</button>
+              </div>
+            </div>
+            <!-- 次へボタン -->
+            <div id="modal-next-btn" class="hidden">
+              <button onclick="nextQuestion()" class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all flex justify-center items-center gap-2 shadow-sm text-lg">
+                次の問題へ <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="screen-result" class="max-w-lg mx-auto text-center space-y-8 animate-fade-in mt-10 hidden">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-blue-100 text-blue-600 mb-4">
+        <i data-lucide="award" class="w-12 h-12"></i>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-3xl font-extrabold text-slate-800">トレーニング完了！</h2>
+        <p id="result-message" class="text-slate-500 font-medium"></p>
+      </div>
+
+      <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 flex justify-center gap-12">
+        <div class="text-center">
+          <p class="text-sm font-bold text-slate-400 mb-1">正解</p>
+          <p id="score-correct" class="text-5xl font-extrabold text-emerald-500">0</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-bold text-slate-400 mb-1">不正解</p>
+          <p id="score-wrong" class="text-5xl font-extrabold text-rose-500">0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 pt-4">
+        <button onclick="retryQuiz()" class="flex-1 py-4 flex justify-center items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl font-bold transition-colors">
+          <i data-lucide="refresh-cw" class="w-5 h-5"></i> もう一度プレイ
+        </button>
+        <button onclick="goHome()" class="flex-1 py-4 flex justify-center items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 rounded-xl font-bold transition-colors shadow-sm">
+          <i data-lucide="home" class="w-5 h-5"></i> ホームへ戻る
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // --- 統合データ定義 ---
+    const QUIZ_DATA_RAW = {
+      "時制（1）": [
+        { sec: "1", num: "(1)", ja: "私は週3日，ダンススクールに通っている。", en: "__________ to dance school three days a week.", ans: "I go", hint: "" },
+        { sec: "1", num: "(2)", ja: "姉と私は毎晩交代で夕食後の皿洗いをしている。", en: "__________ the dishes in turn after dinner every night.", ans: "My sister and I wash", hint: "" },
+        { sec: "1", num: "(3)", ja: "子どもの頃，私は家族と中国に住んでいたことがある。", en: "__________ in China with my family when I was a child.", ans: "I lived", hint: "" },
+        { sec: "1", num: "(4)", ja: "君が電話をくれたとき，私は外でフットサルをしていた。", en: "__________ futsal outside when you called me.", ans: "I was playing", hint: "" },
+        { sec: "1", num: "(5)", ja: "来週，私の一番好きな歌手が新曲を出す。", en: "__________ a new song next week.", ans: "My favorite singer will release", hint: "（CD・アルバムなど）を発売する release ～" },
+        { sec: "2", num: "(1)", ja: "始発電車は毎日5時半に駅を出発する。", en: "( at 5:30 / the first train / the station / leaves ) every day.", ans: "The first train leaves the station at 5:30", hint: "" },
+        { sec: "2", num: "(2)", ja: "僕は20代の頃の祖父にそっくりだ。", en: "( I / in his twenties / resemble / closely / my grandfather ).", ans: "I closely resemble my grandfather in his twenties.", hint: "" },
+        { sec: "2", num: "(3)", ja: "私は中学生のとき，吹奏楽部に所属していた。", en: "( junior high school / when / the school band / was / belonged / I / I / in / to ).", ans: "When I was in junior high school, I belonged to the school band.", hint: "" },
+        { sec: "2", num: "(4)", ja: "久保選手がゴールを決めたとき，私は別の番組を見ていた。", en: "( Kubo / another / was watching / when / a goal / TV program / scored / I ).", ans: "I was watching another TV program when Kubo scored a goal.", hint: "ゴールを決める score a goal" },
+        { sec: "2", num: "(5)", ja: "今年の文化祭でお笑い芸人がライブを行う予定だ。", en: "( this year / will give / at / a comedian / a live performance / our school festival ).", ans: "A comedian will give a live performance at our school festival this year.", hint: "ライブを行う give a live performance" },
+        { sec: "3", num: "(1)", ja: "毎週金曜日は塾だ。", en: "__________ every Friday.", ans: "I go to cram school", hint: "【和文和訳】（私は）毎週金曜日に塾に（行く）\n塾 cram school" },
+        { sec: "3", num: "(2)", ja: "私は小学生のとき，6年間空手を習っていた。", en: "__________ in elementary school.", ans: "I took karate lessons for six years", hint: "空手 karate\n～を習う take ～ lessons" },
+        { sec: "3", num: "(3)", ja: "明日友だちが遊びに来る予定なので，今日は部屋の掃除で忙しい。", en: "__________ , so __________ today.", ans: "A friend is going to visit me tomorrow, so I am busy cleaning my room", hint: "【和文和訳】（私は）部屋の掃除で忙しい\n遊びに来る come and see me\n～で忙しい be busy doing" },
+        { sec: "3", num: "(4)", ja: "明日はバスケ部の朝練があるから，今夜は早く寝よう。", en: "__________ , so __________ tonight.", ans: "I am going to have basketball practice tomorrow morning, so I will go to bed early", hint: "【和文和訳】明日の朝（私は）バスケットボールの練習を（する予定だ）, so（私は）早く寝よう" },
+        { sec: "3", num: "(5)", ja: "昨日の放課後バスを待っていたら，急に雨が降り出した。", en: "When __________ , __________ to rain.", ans: "I was waiting for the bus yesterday after school, it suddenly started", hint: "【和文和訳】（私が）バスを待っていたとき" },
+        { sec: "4", num: "(1)", ja: "うちでは私がゴミ当番だ。", en: "次の文を英語にしなさい。", ans: "I am in charge of the garbage in my family.", hint: "【和文和訳】私の家族の中では私が（ゴミの担当をしている）\nゴミ garbage / trash" },
+        { sec: "4", num: "(2)", ja: "多くの企業は環境にやさしい製品を開発しようとしている。", en: "次の文を英語にしなさい。", ans: "Many companies are trying to develop environmentally friendly products.", hint: "環境にやさしい environmentally friendly" },
+        { sec: "4", num: "(3)", ja: "国によっては，人々は今でも食料不足で苦しんでいる。", en: "次の文を英語にしなさい。", ans: "In some countries, people still suffer from food shortages.", hint: "【和文和訳】いくつかの（国）では\n食料不足 food shortages" },
+        { sec: "4", num: "(4)", ja: "今朝は電車が大変混んでいたので，私は東京駅までずっと立ち通しでした。", en: "次の文を英語にしなさい。", ans: "The train was very crowded this morning, so I stood all the way to Tokyo Station.", hint: "" },
+        { sec: "4", num: "(5)", ja: "女性は男性と等しい指導力を発揮し，重要な地位に就きつつある。", en: "次の文を英語にしなさい。", ans: "Women are showing leadership equal to men and getting important positions.", hint: "指導力 leadership\n地位 position" }
+      ],
+      "時制（2）": [
+        { sec: "1", num: "(1)", ja: "ハルと私は知り合って10年だ。", en: "__________ each other for ten years.", ans: "Haru and I have known", hint: "" },
+        { sec: "1", num: "(2)", ja: "どこかに財布を落としてしまった。", en: "__________ my wallet somewhere.", ans: "I have lost", hint: "" },
+        { sec: "1", num: "(3)", ja: "日本はワールドカップに6回出場したことがある。", en: "__________ in the World Cup six times.", ans: "Japan has participated", hint: "" },
+        { sec: "1", num: "(4)", ja: "僕はエミと付き合い始めて3週間がたった。", en: "__________ three weeks since I started dating Emi.", ans: "It has been", hint: "" },
+        { sec: "1", num: "(5)", ja: "正午から雨が降り続いている。", en: "__________ since noon.", ans: "It has been raining", hint: "" },
+        { sec: "2", num: "(1)", ja: "祖母は横浜に50年住んでいる。", en: "( for / has lived / fifty years / in / my grandmother / Yokohama ).", ans: "My grandmother has lived in Yokohama for fifty years.", hint: "" },
+        { sec: "2", num: "(2)", ja: "ちょうど今，その事件についてニュースで知ったところだ。", en: "( the incident / I / on / have just found out / about / the news ).", ans: "I have just found out about the incident on the news.", hint: "事件 incident" },
+        { sec: "2", num: "(3)", ja: "この番組の間にすでに5回コマーシャルの中断が入った。", en: "( have / already / been / during / five commercial breaks / this show / there ).", ans: "There have already been five commercial breaks during this show.", hint: "中断 break" },
+        { sec: "2", num: "(4)", ja: "母は駅の中にある花屋で3年間働いている。", en: "( the florist / the station / three years / my mother / at / in / has worked / for ).", ans: "My mother has worked at the florist in the station for three years.", hint: "花屋 florist" },
+        { sec: "2", num: "(5)", ja: "私たちはピザが届くのを1時間待ち続けている。", en: "( an hour / have been waiting / arrive / our pizza / for / we / for / to ).", ans: "We have been waiting for an hour for our pizza to arrive.", hint: "" },
+        { sec: "3", num: "(1)", ja: "今までにボランティア活動に参加したことはありますか。", en: "__________ any volunteer activities?", ans: "Have you ever participated in", hint: "【和文和訳】（あなたは）今までにボランティア活動に参加したことはありますか" },
+        { sec: "3", num: "(2)", ja: "もう今月のこづかいを使い切ってしまった。", en: "__________ for this month.", ans: "I have spent all my allowance", hint: "【和文和訳】（私は）今月のためのこづかい（のすべて）を使ってしまった\nこづかい allowance" },
+        { sec: "3", num: "(3)", ja: "6歳でこの町に引っ越してきてから，10年間ここに住んでいる。", en: "__________ six years old.", ans: "I have lived here for ten years since I moved to this town at", hint: "【和文和訳】（私は）6歳でこの町に引っ越してきてから，10年間ここ（＝この町）に住んでいる" },
+        { sec: "3", num: "(4)", ja: "やっと夏休みの宿題が終わった。", en: "__________ for the summer vacation.", ans: "I have finally finished my homework", hint: "【和文和訳】（私は）やっと夏休みの宿題を（終わらせた）" },
+        { sec: "3", num: "(5)", ja: "私たちのクラスは文化祭に向けて2時間もダンスの練習をしている。", en: "__________ two hours.", ans: "Our class has been practicing dancing for", hint: "文化祭 school festival" },
+        { sec: "4", num: "(1)", ja: "祖父母は今年で結婚して50年だ。", en: "次の文を英語にしなさい。", ans: "My grandparents have been married for fifty years this year.", hint: "" },
+        { sec: "4", num: "(2)", ja: "スマホゲームをし始めてから成績が下がり続けている。", en: "次の文を英語にしなさい。", ans: "My grades have been going down since I started playing smartphone games.", hint: "【和文和訳】（私が）スマホゲームをし始めてから（私の）成績は下がり続けている\nスマホゲーム smartphone game\n成績が下がる one's grades go down" },
+        { sec: "4", num: "(3)", ja: "ケイと僕はとても仲がよく，一度もケンカをしたことがない。", en: "次の文を英語にしなさい。", ans: "Kei and I are very close friends, and we have never had a quarrel.", hint: "【和文和訳】ケイと僕はとても親しい友だちで，（私たちは）一度もケンカをしたことがない\nケンカをする have a quarrel" },
+        { sec: "4", num: "(4)", ja: "私たちは大気汚染についてよく話をしますが，まだ何も解決策を見つけてはいません。", en: "次の文を英語にしなさい。", ans: "We often talk about air pollution, but we haven't found any solutions yet.", hint: "大気汚染 air pollution" },
+        { sec: "4", num: "(5)", ja: "日本の子どもの数がまた過去最低となった。", en: "次の文を英語にしなさい。", ans: "The number of children in Japan has hit a record low again.", hint: "【和文和訳】もう1つの過去最低まで（達した）\n過去最低 record low" }
+      ],
+      "時制（3）": [
+        { sec: "1", num: "(1)", ja: "私がバス停に着いたとき，バスはちょうど行ってしまったところだった。", en: "__________ when I arrived at the bus stop.", ans: "The bus had just left", hint: "" },
+        { sec: "1", num: "(2)", ja: "キーパーはPKに向けてずっと練習してきたので，PKでは動じなかった。", en: "The goalkeeper stayed calm for the penalty kick because __________ for it.", ans: "he had been practicing", hint: "キーパー goalkeeper\nPK penalty kick" },
+        { sec: "1", num: "(3)", ja: "スマートフォンの充電が切れたとき，私はルミと1時間電話で話していた。", en: "__________ on the phone with Rumi for an hour when my smartphone battery ran out.", ans: "I had been talking", hint: "なくなる，尽きる run out" },
+        { sec: "1", num: "(4)", ja: "次の試合で勝てば，私たちバレー部は県大会で2回優勝したことになる。", en: "__________ the prefectural tournament twice if we win the next game.", ans: "We will have won", hint: "バレー部 volleyball team\n県大会で優勝する win the prefectural tournament" },
+        { sec: "2", num: "(1)", ja: "僕が学校に着いたときには，コウキはすでに校庭で自主練を始めていた。", en: "( the schoolyard / Koki / voluntary training / had already started / in ) when I got to school.", ans: "Koki had already started voluntary training in the schoolyard", hint: "自主練 voluntary training" },
+        { sec: "2", num: "(2)", ja: "マユはフランス語を勉強したことがあったので，フランスからの電話に難なく応じていた。", en: "Mayu easily dealt with a phone call from France because ( had learned / she / French ).", ans: "she had learned French", hint: "" },
+        { sec: "2", num: "(3)", ja: "道路の建設が中止されたとき，住民たちの抗議は5年にもわたっていた。", en: "When the construction of the road was cancelled, ( it / five years / the residents / for / had been protesting ).", ans: "the residents had been protesting for five years", hint: "" },
+        { sec: "2", num: "(4)", ja: "10年後には世の中のいろいろなことが変わってしまっているだろう。", en: "( now / ten / the world / things / in / will have changed / years / a lot of / from ).", ans: "A lot of things in the world will have changed ten years from now.", hint: "" },
+        { sec: "3", num: "(1)", ja: "スマートフォンの着信音で目を覚ましたら，降りる駅を通過してしまっていた。", en: "When my smartphone ringtone __________, __________.", ans: "woke me up, I had passed my station", hint: "【和文和訳】スマートフォンの着信音が私を（起こしたとき），（私は）降りる駅を通過してしまっていた\n着信音 ringtone\n～の降りる駅 one's station" },
+        { sec: "3", num: "(2)", ja: "オーストラリアに行くまで，ベジマイトを見たことも聞いたこともなかった。", en: "__________ before __________.", ans: "I had never seen or heard of Vegemite before I went to Australia", hint: "【和文和訳】（私は）オーストラリアに行くまで，ベジマイトを見たことも聞いたこともなかった\nベジマイト Vegemite" },
+        { sec: "3", num: "(3)", ja: "ウェイターが席を譲るように言うまで，私たちは長い間ファミレスでおしゃべりをしていた。", en: "We __________ until __________.", ans: "had been chatting at the family-style restaurant for a long time until the waiter asked us to give up our seats", hint: "【和文和訳】ウェイターが（私たちに）席を譲るように頼むまで\nウェイター waiter\n（～に）席を譲る give up one's seat(s)\nファミレス family-style restaurant\n（～と）おしゃべりをする talk [chat]" },
+        { sec: "3", num: "(4)", ja: "ようやくチケット販売サイトにアクセスできたとき，チケットはすでに完売していた。", en: "When I __________, __________.", ans: "finally accessed the ticket selling site, the tickets had already been sold out", hint: "チケット販売サイト ticket selling site\nアクセスする access" },
+        { sec: "3", num: "(5)", ja: "専門家たちは，2030年までに現在の仕事の40%においてAIが人間に取って代わってしまっているだろうと予測している。", en: "__________ of the existing work by 2030.", ans: "Experts predict that AI will have replaced humans in 40%", hint: "" },
+        { sec: "4", num: "(1)", ja: "マイクロプラスチックについて聞いたことがあったので，僕は海辺のペットボトルを拾った。", en: "次の文を英語にしなさい。", ans: "I picked up plastic bottles on the beach because I had heard about microplastics.", hint: "マイクロプラスチック microplastics" },
+        { sec: "4", num: "(2)", ja: "明日35度を超えたら，猛暑日が1週間続いたことになる。", en: "次の文を英語にしなさい。", ans: "If the temperature exceeds 35 degrees Celsius tomorrow, extremely hot days will have continued for a week.", hint: "【和文和訳】（温度が）35度を超えたら\n度 degrees Celsius\n超える exceed\n猛暑日 extremely hot day" },
+        { sec: "4", num: "(3)", ja: "試合終了のホイッスルが聞こえるまで，僕らは懸命にプレーした。", en: "次の文を英語にしなさい。", ans: "We had been playing hard until we heard the final whistle.", hint: "試合終了のホイッスル final whistle" },
+        { sec: "4", num: "(4)", ja: "バスが30分遅れで映画館に着いたとき，映画はもう始まっていた。", en: "次の文を英語にしなさい。", ans: "When the bus arrived at the movie theater 30 minutes late, the movie had already started.", hint: "～分遅れて ～ minutes late" },
+        { sec: "4", num: "(5)", ja: "今月の終わりで，私たちは英語を10年間学んでいることになる。", en: "次の文を英語にしなさい。", ans: "At the end of this month, we will have been learning English for ten years.", hint: "" }
+      ],
+      "助動詞（1）": [
+        { sec: "1", num: "(1)", ja: "授業中は携帯電話を使ってはいけません。", en: "__________ your cell phone in class.", ans: "You must not use", hint: "" },
+        { sec: "1", num: "(2)", ja: "ジェイソンの話は事実であるはずがない。彼はいつも嘘をつくから。", en: "__________ true. He always tells lies.", ans: "Jason's story cannot be", hint: "" },
+        { sec: "1", num: "(3)", ja: "学級委員は今日の会議に出席しなければならない。", en: "__________ today’s meeting.", ans: "The class representative must attend", hint: "学級委員 class representative" },
+        { sec: "1", num: "(4)", ja: "成功したいなら，いつも消極的に考えるのをやめるべきだ。", en: "__________ thinking negatively all the time if you want to be successful.", ans: "You should stop", hint: "" },
+        { sec: "2", num: "(1)", ja: "補習が終わったら，部活動に参加してもよい。", en: "( can / club activities / participate in / you ) after the extra class is over.", ans: "You can participate in club activities", hint: "補習 extra class" },
+        { sec: "2", num: "(2)", ja: "子どもの頃は楽譜が読めたが，今は読めなくなってしまった。", en: "When I was a child, ( could / music / I / I / now / read / but ) can't.", ans: "I could read music, but now I", hint: "楽譜 music" },
+        { sec: "2", num: "(3)", ja: "シンジは11時30分にはここに来るはずだ。10時30分の電車に乗ると言っていたから。", en: "( should / Shinji / at 11:30 / here / be ). He told me he’d take the 10:30 train.", ans: "Shinji should be here at 11:30", hint: "" },
+        { sec: "2", num: "(4)", ja: "誰にでも長所はあるにちがいない。他人とうまくやっていくためにはそこに目を向けるべきだ。", en: "( must / good points / have / anyone / some / should / them / look for / We ) to get along with others.", ans: "Anyone must have some good points. We should look for them", hint: "" },
+        { sec: "3", num: "(1)", ja: "この神社では撮影禁止だ。", en: "__________ at this shrine.", ans: "You must not take pictures", hint: "【和文和訳】（あなたは）写真を撮っては（いけない）\n神社 shrine" },
+        { sec: "3", num: "(2)", ja: "髪が伸びてしまったので，梅雨前に美容室に行かなければ。", en: "__________ since my hair has got long.", ans: "I have to go to a hair salon before the rainy season", hint: "【和文和訳】（私は）梅雨前に美容室に行かなければならない\n梅雨 the rainy season\n美容室 hair salon" },
+        { sec: "3", num: "(3)", ja: "解答用紙を提出したら退室してよい。", en: "__________ your answer sheet.", ans: "You may leave the room after you hand in", hint: "【和文和訳】（あなたは）解答用紙を提出したら退室してよい\n解答用紙 answer sheet\n提出する hand in" },
+        { sec: "3", num: "(4)", ja: "この種のチョウが関東地方に生息しているはずがない。", en: "__________ in the Kanto area.", ans: "This species of butterfly cannot live", hint: "【和文和訳】住んでいる\n種 species\nチョウ butterfly\n関東地方 the Kanto area" },
+        { sec: "3", num: "(5)", ja: "中にはたいていの日本人はある程度は英語がわかるはずだと思っている外国人旅行者もいる。", en: "__________ to some extent.", ans: "Some foreign tourists think that most Japanese people should be able to understand English", hint: "中には…な人もいる some" },
+        { sec: "4", num: "(1)", ja: "叔父は昨年，ようやく司法試験に合格することができた。", en: "次の文を英語にしなさい。", ans: "My uncle was finally able to pass the bar examination last year.", hint: "司法試験 bar examination" },
+        { sec: "4", num: "(2)", ja: "消費税増税は家計に大きく響くにちがいない。", en: "次の文を英語にしなさい。", ans: "The consumption tax hike must seriously affect family budgets.", hint: "【和文和訳】かなり（影響）する\n消費税増税 consumption tax hike\n家計 family budgets" },
+        { sec: "4", num: "(3)", ja: "私たちの世代ももっと日本の将来について関心を持つべきだ。", en: "次の文を英語にしなさい。", ans: "Our generation should also be more interested in the future of Japan.", hint: "世代 generation" },
+        { sec: "4", num: "(4)", ja: "ひとつの国のコンピュータシステムの不具合が，世界中のあらゆるところに影響を与えるかもしれない。", en: "次の文を英語にしなさい。", ans: "A computer system failure in one country may affect everywhere in the world.", hint: "【和文和訳】故障\n故障 failure" },
+        { sec: "4", num: "(5)", ja: "月曜日の朝までにミルトン先生の化学の授業のレポートを終わらせないといけないの。", en: "次の文を英語にしなさい。", ans: "I have to finish the report for Mr. Milton's chemistry class by Monday morning.", hint: "【和文和訳】（私は）月曜日の朝までにミルトン先生の化学の授業のレポートを終わらせなければならない\n化学 chemistry" }
+      ],
+      "助動詞（2）": [
+        { sec: "1", num: "(1)", ja: "宿題がカバンの中にない。私はきっと家に置いてきてしまったにちがいない。", en: "I can't find my homework in my bag. __________ it at home.", ans: "I must have left", hint: "" },
+        { sec: "1", num: "(2)", ja: "ジェーンは間違えてメールを送ってきた。彼女は急いでいたのかもしれない。", en: "Jane sent me an email by mistake. __________ in a hurry.", ans: "She might have been", hint: "" },
+        { sec: "1", num: "(3)", ja: "そのお笑いコンビがお笑いグランプリで優勝したはずがない。面白くないから。", en: "__________ the Comedy Grand Prix. They are not funny.", ans: "The comedy duo cannot have won", hint: "お笑いコンビ comedy duo" },
+        { sec: "1", num: "(4)", ja: "君も中学校の同窓会に来たら良かったのに。楽しかったよ。", en: "__________ to the junior high school reunion. It was fun.", ans: "You should have come", hint: "同窓会 reunion" },
+        { sec: "2", num: "(1)", ja: "サヤカが君にそんなことを言ったはずがない。君が聞き間違えたにちがいない。", en: "( cannot / Sayaka / such a thing / have / you / to / said ). You must have heard it wrong.", ans: "Sayaka cannot have said such a thing to you.", hint: "" },
+        { sec: "2", num: "(2)", ja: "リョウは彼女と別れるべきではなかったのに。彼はすぐに自分の決断を後悔するだろう。", en: "( should / Ryo / his girlfriend / left / not / have ). He will soon regret his decision.", ans: "Ryo should not have left his girlfriend.", hint: "" },
+        { sec: "2", num: "(3)", ja: "アヤはその知らせを聞いて驚かなかった。彼女はすでにそれを知っていたのかもしれない。", en: "Aya wasn’t surprised to hear the news. ( might / already / known / have / it / she ).", ans: "She might have already known it.", hint: "" },
+        { sec: "2", num: "(4)", ja: "この公園には以前，大きなすべり台があった。いつなくなったのだろう。", en: "( used to / this park / in / a big slide / there / be ). I wonder when it was gone.", ans: "There used to be a big slide in this park.", hint: "すべり台 slide" },
+        { sec: "3", num: "(1)", ja: "あのチームは新しい練習方法を取り入れたのかもしれない。技術が上達した。", en: "__________ They have improved their skills.", ans: "That team may have adopted a new practice method.", hint: "【和文和訳】採用した\n練習方法 practice method" },
+        { sec: "3", num: "(2)", ja: "もっとプレゼンの練習をしておくべきだった。発表中に少し間違ってしまった。", en: "__________ I made some mistakes while giving it.", ans: "I should have practiced the presentation more.", hint: "【和文和訳】（私は）もっと（プレゼンテーションを）練習しておくべきだった\nプレゼン presentation" },
+        { sec: "3", num: "(3)", ja: "私のコンピュータがウイルスに感染したはずがない。ウイルス対策ソフトをインストールしているのだから。", en: "__________ I have installed anti-virus software in it.", ans: "My computer cannot have caught a virus because", hint: "ウイルス virus\n感染する catch" },
+        { sec: "3", num: "(4)", ja: "子どもの頃はよくゲームのことで兄とケンカをしたものだ。", en: "__________ when we were children.", ans: "I would often fight over games with my brother", hint: "【和文和訳】（私が）子どもだったとき，（私は）よくゲームのことで兄とケンカをしたものだ\n～のことでケンカをする fight over" },
+        { sec: "3", num: "(5)", ja: "最後の設問の答えを直すべきではなかった。もとの答えが正解だった。", en: "__________ The original answer was correct.", ans: "I should not have corrected the answer to the last question.", hint: "【和文和訳】（私は）最後の設問の答えを（訂正する）べきではなかった\n設問 question" },
+        { sec: "4", num: "(1)", ja: "昨日はゴミ収集車が来なかったのかもしれない。ゴミがまだたくさん残っている。", en: "次の文を英語にしなさい。", ans: "The garbage truck may not have come yesterday. There is a lot of garbage left.", hint: "ゴミ収集車 garbage truck\n～が残っている there be ～ left" },
+        { sec: "4", num: "(2)", ja: "玄関のカギが開いていたはずがない。カギをかけた後に確認したのだから。", en: "次の文を英語にしなさい。", ans: "The front door cannot have been unlocked because I checked it after I locked it.", hint: "【和文和訳】（私は）それ（＝カギ）をかけた後にそのこと（＝かけたこと）を確認したのだから\n玄関 the front door\nカギのかかっていない unlocked" },
+        { sec: "4", num: "(3)", ja: "彼に連絡先を聞いておくべきだった。もう二度と会えないかもしれない。", en: "次の文を英語にしなさい。", ans: "I should have asked him for his contact information. I may never see him again.", hint: "【和文和訳】（私は）彼に連絡先を求めておくべきだった （私は）もう二度と（彼に）会えないかもしれない\n連絡先 contact information" },
+        { sec: "4", num: "(4)", ja: "ジョンは自分のメガネを台所に置き忘れたにちがいない。", en: "次の文を英語にしなさい。", ans: "John must have left his glasses in the kitchen." },
+        { sec: "4", num: "(5)", ja: "多くの学者は，世界は平らであり，端まで行くと落ちてしまうと考えていました。", en: "次の文を英語にしなさい。", ans: "Many scholars used to think that the world was flat and they would fall off if they went to the edge.", hint: "【和文和訳】（彼らが）その端まで行くと（彼らは）落ちてしまう\n学者 scholar\n落ちる fall off" }
+      ]
+    };
+
+    const CATEGORIES = Object.keys(QUIZ_DATA_RAW);
+
+    // --- 状態管理 ---
+    let state = {
+      currentCategory: null,
+      questions: [],
+      currentIndex: 0,
+      userAnswer: '',
+      score: { correct: 0, wrong: 0 },
+      isChoice: false,
+      isSort: false
+    };
+
+    // --- DOM要素 ---
+    const screens = {
+      home: document.getElementById('screen-home'),
+      play: document.getElementById('screen-play'),
+      result: document.getElementById('screen-result')
+    };
+    const headerHomeBtn = document.getElementById('header-home-btn');
+    const answerInput = document.getElementById('answer-input');
+    const btnCheckAnswer = document.getElementById('btn-check-answer');
+    const inputPhase = document.getElementById('input-phase');
+    const btnMic = document.getElementById('btn-mic');
+
+    // --- セクション名のヘルパー ---
+    function getSectionTitle(sec) {
+      if (sec.startsWith("add")) {
+        return `Extra Exercises ${sec.replace("add", "")}`;
+      }
+      if (sec.startsWith("rev")) {
+        const revMap = {
+          "rev1": "1 選択問題",
+          "rev2": "2 空所補充",
+          "rev3": "3 書き換え（完了形）",
+          "rev4": "4 正誤判定＆和訳",
+          "rev5": "5 並べ替え",
+          "rev6": "6 英訳"
+        };
+        return revMap[sec] || "Review";
+      }
+      switch(sec) {
+        case "1": return "Exercises 1";
+        case "2": return "Exercises 2";
+        case "3": return "Exercises 3";
+        case "4": return "Exercises 4";
+        case "5": return "Exercises 5";
+        case "challenge": return "CHALLENGE!";
+        case "miss": return "ミスに注意！";
+        default: return "Exercises";
+      }
+    }
+
+    // --- 初期化処理 ---
+    function init() {
+      // カテゴリー一覧の生成
+      const categoryList = document.getElementById('category-list');
+      categoryList.innerHTML = '';
+      
+      CATEGORIES.forEach((cat, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-blue-300 transition-all text-left flex items-center justify-between overflow-hidden";
+        btn.onclick = () => startQuiz(cat);
+
+        btn.innerHTML = `
+          <div class="absolute inset-0 bg-gradient-to-r from-blue-50 to-indigo-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <h3 class="text-xl font-bold mt-1 text-slate-800">${cat}</h3>
+            <p class="text-sm text-slate-500 mt-2">${QUIZ_DATA_RAW[cat].length} 問</p>
+          </div>
+          <div class="relative z-10 w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
+            <i data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+          </div>
+        `;
+        categoryList.appendChild(btn);
+      });
+
+      // アイコン描画
+      lucide.createIcons();
+
+      // 入力イベントの設定
+      answerInput.addEventListener('input', (e) => {
+        state.userAnswer = e.target.value;
+        btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+      });
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          if (state.userAnswer.trim() !== '') {
+            checkAnswer();
+          }
+        }
+      });
+
+      btnCheckAnswer.addEventListener('click', checkAnswer);
+
+      // 音声入力の初期化
+      initSpeechRecognition();
+
+      // 初期画面表示
+      showScreen('home');
+    }
+
+    // --- 音声入力設定 ---
+    let recognition = null;
+    let isRecording = false;
+
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US'; // 英語の音声認識
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          btnMic.classList.remove('text-slate-400', 'hover:text-blue-600', 'bg-white');
+          btnMic.classList.add('text-white', 'bg-rose-500', 'border-rose-500', 'animate-pulse');
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          // すでにテキストがある場合はスペースを空けて追加
+          if (answerInput.value && !answerInput.value.endsWith(' ')) {
+            answerInput.value += ' ';
+          }
+          // 先頭が大文字になることがあるため、小文字に補正して入力（文頭を除く等の細かい調整も可）
+          answerInput.value += transcript;
+          state.userAnswer = answerInput.value;
+          btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+        };
+
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error', event.error);
+          stopRecording();
+          if (event.error === 'not-allowed') {
+            alert('マイクの使用が許可されていません。ブラウザの設定を確認してください。');
+          }
+        };
+
+        recognition.onend = () => {
+          stopRecording();
+          // ★音声入力が終了した時点で、テキストが入力されていれば自動で答え合わせを実行する
+          if (state.userAnswer.trim() !== '') {
+            setTimeout(() => {
+              checkAnswer();
+            }, 500); // UIが切り替わるのを少し待ってから実行
+          }
+        };
+
+        btnMic.addEventListener('click', () => {
+          if (isRecording) {
+            recognition.stop();
+          } else {
+            try {
+              recognition.start();
+            } catch (e) {
+              console.error(e);
+            }
+          }
+        });
+      } else {
+        btnMic.style.display = 'none'; // 非対応ブラウザでは非表示
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      btnMic.classList.add('text-slate-400', 'hover:text-blue-600', 'bg-white');
+      btnMic.classList.remove('text-white', 'bg-rose-500', 'border-rose-500', 'animate-pulse');
+    }
+
+    // --- 画面切り替え ---
+    function showScreen(screenName) {
+      Object.values(screens).forEach(el => el.classList.add('hidden'));
+      screens[screenName].classList.remove('hidden');
+      
+      if (screenName === 'home') {
+        headerHomeBtn.classList.add('hidden');
+      } else {
+        headerHomeBtn.classList.remove('hidden');
+      }
+    }
+
+    // --- クイズ開始 ---
+    function startQuiz(category) {
+      state.currentCategory = category;
+      state.questions = QUIZ_DATA_RAW[category];
+      state.currentIndex = 0;
+      state.score = { correct: 0, wrong: 0 };
+      
+      loadQuestion();
+      showScreen('play');
+    }
+
+    // --- 問題の読み込み ---
+    function loadQuestion() {
+      const q = state.questions[state.currentIndex];
+      
+      // UIリセット
+      state.userAnswer = '';
+      answerInput.value = '';
+      btnCheckAnswer.disabled = true;
+      inputPhase.classList.remove('hidden');
+      
+      // モーダルは初期状態で非表示
+      document.getElementById('result-modal').classList.add('hidden');
+      
+      // プログレス
+      document.getElementById('progress-category').innerText = state.currentCategory;
+      document.getElementById('progress-count').innerText = `${state.currentIndex + 1} / ${state.questions.length}`;
+      document.getElementById('progress-bar-fill').style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
+
+      // 問題データセット
+      document.getElementById('q-section-title').innerText = getSectionTitle(q.sec);
+      document.getElementById('q-number').innerText = q.num;
+      document.getElementById('q-ja').innerText = q.ja;
+      document.getElementById('q-en').innerText = q.en;
+
+      // 問題種別の判定
+      let isChoice = false;
+      let isSort = false;
+      let options = [];
+
+      const match = q.en.match(/\(\s*([^)]+)\s*\)/);
+      if (match && match[1].includes('/')) {
+        options = match[1].split('/').map(s => s.trim());
+        // 「選びなさい」「選んで」が含まれる場合は選択問題、それ以外は並べ替え問題とする
+        if (q.ja.includes("選びなさい") || q.ja.includes("選んで")) {
+          isChoice = true;
+        } else {
+          isSort = true;
+        }
+      }
+
+      state.isChoice = isChoice;
+      state.isSort = isSort;
+
+      const choiceContainer = document.getElementById('choice-container');
+      const textInputContainer = document.getElementById('text-input-container');
+      const sortInstruction = document.getElementById('sort-instruction');
+      const wordButtonsContainer = document.getElementById('word-buttons-container');
+
+      if (isChoice) {
+        choiceContainer.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = "w-full py-4 rounded-xl font-bold text-lg bg-white border-2 border-slate-200 text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 transition-all shadow-sm text-left px-6 flex items-center";
+          btn.innerHTML = `<i data-lucide="chevron-right" class="w-5 h-5 mr-3 text-slate-400"></i> ${opt}`;
+          btn.onclick = () => {
+            state.userAnswer = opt; // ボタンを押した瞬間に解答をセットして答え合わせ
+            checkAnswer();
+          };
+          choiceContainer.appendChild(btn);
+        });
+        choiceContainer.classList.remove('hidden');
+        textInputContainer.classList.add('hidden');
+      } else {
+        choiceContainer.classList.add('hidden');
+        textInputContainer.classList.remove('hidden');
+        
+        if (isSort) {
+          sortInstruction.classList.remove('hidden');
+          wordButtonsContainer.classList.remove('hidden');
+          wordButtonsContainer.innerHTML = '';
+          
+          options.forEach(word => {
+            const btn = document.createElement('button');
+            btn.className = "px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 hover:border-blue-400 text-slate-700 rounded-lg font-bold shadow-sm transition-all active:scale-95";
+            btn.innerText = word;
+            btn.onclick = () => {
+              if (answerInput.value && !answerInput.value.endsWith(' ')) {
+                answerInput.value += ' ';
+              }
+              answerInput.value += word + ' ';
+              state.userAnswer = answerInput.value;
+              btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+              answerInput.focus();
+            };
+            wordButtonsContainer.appendChild(btn);
+          });
+        } else {
+          sortInstruction.classList.add('hidden');
+          wordButtonsContainer.classList.add('hidden');
+        }
+
+        // フォーカス
+        setTimeout(() => answerInput.focus(), 50);
+      }
+      lucide.createIcons();
+    }
+
+    // --- 答え合わせフェーズへ ---
+    function checkAnswer() {
+      // 既にモーダルが開いている（二重判定防止）場合は処理しない
+      if (!document.getElementById('result-modal').classList.contains('hidden')) return;
+      if (state.userAnswer.trim() === '') return;
+      
+      const q = state.questions[state.currentIndex];
+      
+      // モーダル内にデータをセット
+      document.getElementById('modal-user-answer').innerText = state.userAnswer;
+      document.getElementById('modal-correct-answer').innerText = q.ans;
+      
+      const hintContainer = document.getElementById('modal-hint-container');
+      if (q.hint) {
+        document.getElementById('modal-q-hint').innerText = q.hint;
+        hintContainer.classList.remove('hidden');
+      } else {
+        hintContainer.classList.add('hidden');
+      }
+
+      // --- 全問題で自動判定を行う ---
+      let isCorrect = false;
+      const normUser = state.userAnswer.toLowerCase().replace(/[.,?!()"]/g, '').replace(/\s+/g, ' ').trim();
+      const normAns = q.ans.toLowerCase().replace(/[.,?!()"]/g, '').replace(/\s+/g, ' ').trim();
+
+      if (state.isChoice) {
+        isCorrect = state.userAnswer.trim() === q.ans.trim();
+      } else if (state.isSort) {
+        isCorrect = normUser === normAns || normUser.includes(normAns) || normAns.includes(normUser);
+      } else {
+        // 記述式・空所補充（マイク入力等含む）
+        // 音声認識のゆらぎも考慮して、模範解答を含んでいればOKとする寛容な判定
+        isCorrect = normUser === normAns || normUser.includes(normAns) || normAns.includes(normUser);
+      }
+
+      document.getElementById('modal-auto-grade-result').classList.remove('hidden');
+
+      if (isCorrect) {
+        // 正解の場合：自動でスコア加算して「次へ」ボタンのみ表示
+        state.score.correct++;
+        document.getElementById('modal-auto-grade-result').innerHTML = '<span class="text-emerald-600 font-extrabold text-2xl sm:text-3xl flex items-center gap-2 justify-center mb-2"><i data-lucide="check-circle" class="w-8 h-8 sm:w-10 sm:h-10"></i> 正解！</span>';
+        document.getElementById('modal-self-grade').classList.add('hidden');
+        document.getElementById('modal-next-btn').classList.remove('hidden');
+      } else {
+        // 不正解の場合
+        document.getElementById('modal-auto-grade-result').innerHTML = '<span class="text-rose-600 font-extrabold text-2xl sm:text-3xl flex items-center gap-2 justify-center mb-2"><i data-lucide="x-circle" class="w-8 h-8 sm:w-10 sm:h-10"></i> 不正解...</span>';
+        
+        if (state.isChoice || state.isSort) {
+          // 選択式・並べ替え式は自動で不正解スコア加算して「次へ」ボタン
+          state.score.wrong++;
+          document.getElementById('modal-self-grade').classList.add('hidden');
+          document.getElementById('modal-next-btn').classList.remove('hidden');
+        } else {
+          // 記述式は別解やタイポの可能性があるため、自己採点に委ねる
+          document.getElementById('modal-self-grade').classList.remove('hidden');
+          document.getElementById('modal-next-btn').classList.add('hidden');
+          document.getElementById('self-grade-message').innerText = '※別解やタイポの可能性があるため、自己採点してください';
+        }
+      }
+
+      lucide.createIcons();
+      // モーダルを表示
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    // --- 自己採点 ---
+    function handleSelfGrade(isCorrect) {
+      if (isCorrect) {
+        state.score.correct++;
+      } else {
+        state.score.wrong++;
+      }
+      nextQuestion();
+    }
+
+    // --- 次の問題へ ---
+    function nextQuestion() {
+      // モーダルを閉じる
+      document.getElementById('result-modal').classList.add('hidden');
+      
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // --- 結果画面 ---
+    function showResult() {
+      document.getElementById('result-message').innerText = `${state.currentCategory} の全 ${state.questions.length} 問が終了しました。`;
+      document.getElementById('score-correct').innerText = state.score.correct;
+      document.getElementById('score-wrong').innerText = state.score.wrong;
+      
+      // プログレスバーを100%にする
+      document.getElementById('progress-bar-fill').style.width = `100%`;
+      
+      showScreen('result');
+    }
+
+    // --- リトライ ---
+    function retryQuiz() {
+      startQuiz(state.currentCategory);
+    }
+
+    // --- ホームへ戻る ---
+    function goHome() {
+      showScreen('home');
+    }
+
+    // --- 起動 ---
+    document.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>
